@@ -84,11 +84,18 @@ PageBase {
         }
 
         NavRow {
-            last: true
             icon: "schedule"
             text: Tr.tr("Clock")
             subtext: Tr.tr("Date, icon, background")
             onClicked: root.nState.openSubPage(11)
+        }
+
+        NavRow {
+            last: true
+            icon: "code"
+            text: Tr.tr("GitHub")
+            subtext: Tr.tr("Background, popout")
+            onClicked: root.nState.openSubPage(10)
         }
 
         // Scroll actions
