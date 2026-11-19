@@ -8,6 +8,7 @@ import qs.components
 import qs.services
 import qs.utils
 import qs.modules.bar.components.status
+import qs.modules.bar.popouts.peripheralbattery
 
 StyledRect {
     id: root
@@ -138,6 +139,15 @@ StyledRect {
                     roleValue: "battery"
                     delegate: EntryWrapper {
                         BatteryStatus {
+                            colour: root.colour
+                        }
+                    }
+                }
+                DelegateChoice {
+                    roleValue: "peripheralBattery"
+                    delegate: EntryWrapper {
+                        PeripheralBattery {
+                            compact: true
                             colour: root.colour
                         }
                     }

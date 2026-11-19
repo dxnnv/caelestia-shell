@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Services.Notifications
+import Quickshell.Services.UPower
 import Caelestia.Config
 
 Singleton {
@@ -77,6 +78,29 @@ Singleton {
             TV: "tv",
             System: "host",
             Office: "content_paste"
+        })
+
+    readonly property var deviceIcons: ({
+            [UPowerDeviceType.RemoteControl]: "remote_gen",
+            [UPowerDeviceType.Wearable]: "devices_wearables",
+            [UPowerDeviceType.Printer]: "print",
+            [UPowerDeviceType.Modem]: "router",
+            [UPowerDeviceType.Scanner]: "scanner",
+            [UPowerDeviceType.Camera]: "photo_camera",
+            [UPowerDeviceType.MediaPlayer]: "radio",
+            [UPowerDeviceType.Video]: "videocam",
+            [UPowerDeviceType.Network]: "device_hub",
+            [UPowerDeviceType.Tablet]: "tablet",
+            [UPowerDeviceType.Mouse]: "mouse",
+            [UPowerDeviceType.Touchpad]: "mouse",
+            [UPowerDeviceType.Keyboard]: "keyboard",
+            [UPowerDeviceType.Headset]: "headphones",
+            [UPowerDeviceType.Headphones]: "headphones",
+            [UPowerDeviceType.GamingInput]: "sports_esports",
+            [UPowerDeviceType.Pen]: "stylus",
+            [UPowerDeviceType.Speakers]: "speaker",
+            [UPowerDeviceType.OtherAudio]: "speaker",
+            [UPowerDeviceType.Phone]: "smartphone"
         })
 
     // qmlformat off
@@ -182,6 +206,10 @@ Singleton {
 
     function getBluetoothIcon(icon: string): string {
         return matchIcon(icon, bluetoothIconRules, "bluetooth");
+    }
+
+    function getDeviceIcon(type: int, fallback = "general_device"): string {
+        return deviceIcons[type] ?? fallback;
     }
 
     function getWeatherIcon(code: string): string {

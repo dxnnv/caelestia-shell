@@ -7,6 +7,7 @@ import Caelestia.Config
 import qs.components
 import qs.services
 import qs.modules.bar.popouts.kblayout
+import qs.modules.bar.popouts.peripheralbattery
 
 Item {
     id: root
@@ -105,6 +106,11 @@ Item {
         Popout {
             name: "battery"
             sourceComponent: Battery {}
+        }
+
+        Popout {
+            name: "peripheralbattery"
+            sourceComponent: PeripheralBattery {}
         }
 
         Popout {
