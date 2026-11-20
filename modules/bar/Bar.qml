@@ -172,9 +172,7 @@ ColumnLayout {
                 delegate: EntryWrapper {
                     visible: GithubStore.available
 
-                    GithubActivity {
-                        popouts: root.popouts
-                    }
+                    GithubActivity {}
                 }
             }
             DelegateChoice {
