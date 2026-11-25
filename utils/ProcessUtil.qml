@@ -1,81 +1,76 @@
 pragma Singleton
 
 import QtQuick
+import Quickshell.Io
 
 QtObject {
     id: root
 
-    function run(args: var, opts: var): var {
-        opts = opts || {};
+    readonly property Component procComp: Component {
+        Process {
+            readonly property alias outText: out.text
+            readonly property alias errText: err.text
+
+            stdout: StdioCollector {
+                id: out
+            }
+            stderr: StdioCollector {
+                id: err
+            }
+        }
+    }
+
+    function run(args: var, workingDirectory = "", env: var): var {
+        if (!args || !args.length)
+            return Promise.resolve({
+                code: -1,
+                stdout: "",
+                stderr: "Empty command"
+            });
+
         return new Promise(resolve => {
-            const proc = Qt.createQmlObject("import Quickshell; import Quickshell.Io; Process {}", root);
-            const out = Qt.createQmlObject("import Quickshell.Io; StdioCollector {}", proc);
-            const err = Qt.createQmlObject("import Quickshell.Io; StdioCollector {}", proc);
+            const proc = procComp.createObject(root, {
+                command: args,
+                workingDirectory,
+                environment: env ?? {}
+            });
 
-            proc.command = args;
-            if (opts.cwd)
-                proc.workingDirectory = opts.cwd;
-            if (opts.env)
-                proc.environment = opts.env;
-            if (opts.mergeStderr === true)
-                proc.redirectStderrToStdout = true;
-            if (opts.input !== undefined && opts.input !== null)
-                proc.stdinText = String(opts.input);
+            let started = false;
 
-            proc.stdout = out;
-            proc.stderr = err;
-
-            let outDone = false;
-            let errDone = false;
-            let exited = false;
-            let exitCode = null;
-
-            function tryFinish(): void {
-                if (!outDone || !errDone || !exited)
-                    return;
-
-                const result = {
-                    code: exitCode,
-                    stdout: out.text,
-                    stderr: err.text
-                };
-                out.destroy();
-                err.destroy();
+            function finish(code, stdout, stderr) {
                 proc.destroy();
-                resolve(result);
+                resolve({
+                    code,
+                    stdout,
+                    stderr
+                });
             }
 
-            out.streamFinished.connect(() => {
-                outDone = true;
-                tryFinish();
+            proc.started.connect(() => {
+                started = true;
             });
-            err.streamFinished.connect(() => {
-                errDone = true;
-                tryFinish();
+            proc.exited.connect(code => finish(code, proc.outText, proc.errText));
+            proc.runningChanged.connect(() => {
+                if (!proc.running && !started)
+                    finish(-1, "", `Failed to start: ${args[0]}`);
             });
-            proc.exited.connect(code => {
-                exitCode = code;
-                exited = true;
-                tryFinish();
-            });
-
             proc.running = true;
         });
     }
 
-    function sh(cmd: string, opts: var): var {
-        return run(["bash", "-lc", cmd], opts);
-    }
-
-    function must(args: var, opts: var): var {
-        return run(args, opts).then(result => {
+    function must(args: var, workingDirectory = "", env: var): var {
+        return run(args, workingDirectory, env).then(result => {
             if (result.code !== 0)
                 throw new Error(`Process failed (${result.code}): ${result.stderr || result.stdout}`);
             return result.stdout;
         });
     }
 
-    function requireSh(cmd: string, opts: var): var {
-        return must(["bash", "-lc", cmd], opts);
+    function sh(cmd: string, workingDirectory = "", env: var): var {
+        return run(["bash", "-lc", cmd], workingDirectory, env);
+    }
+
+    function requireSh(cmd: string, workingDirectory = "", env: var): var {
+        return must(["bash", "-lc", cmd], workingDirectory, env);
     }
 }
