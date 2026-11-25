@@ -142,6 +142,40 @@ void CUtils::sampleColour(
         });
 }
 
+void CUtils::fileExists(const QUrl& path, const QJSValue& onResult) {
+    if (!onResult.isCallable())
+        return;
+
+    if (!path.isLocalFile()) {
+        qCWarning(lcCUtils) << "fileExists:" << path << "is not a local file";
+        onResult.call({ false });
+        return;
+    }
+
+    QtConcurrent::run([path = path.toLocalFile()] {
+        return QFileInfo::exists(path);
+    }).then(this, [onResult](bool result) {
+        onResult.call({ result });
+    });
+}
+
+void CUtils::canonicalPath(const QUrl& path, const QJSValue& onResult) {
+    if (!onResult.isCallable())
+        return;
+
+    if (!path.isLocalFile()) {
+        qCWarning(lcCUtils) << "canonicalPath:" << path << "is not a local file";
+        onResult.call({ QStringLiteral("") });
+        return;
+    }
+
+    QtConcurrent::run([path = path.toLocalFile()] {
+        return QFileInfo(path).canonicalFilePath();
+    }).then(this, [onResult](const QString& result) {
+        onResult.call({ result });
+    });
+}
+
 bool CUtils::copyFile(const QUrl& source, const QUrl& target, bool overwrite) {
     if (!source.isLocalFile()) {
         qCWarning(lcCUtils) << "copyFile: source" << source << "is not a local file";
