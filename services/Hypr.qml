@@ -109,6 +109,43 @@ Singleton {
         focusWorkspace(openSpecials[nextIndex].name);
     }
 
+    function switchOrSwapWorkspace(wsAddress: string, targetMonitor: HyprlandMonitor): void {
+        const ws = workspaceByAddress(wsAddress);
+        if (!targetMonitor || !ws || targetMonitor?.id === ws.monitor?.id) {
+            if (ws)
+                focusWorkspace(ws);
+            return;
+        }
+
+        focusMonitor(targetMonitor);
+
+        if (focusedWorkspace?.address === wsAddress) {
+            toggleSpecial("special");
+            return;
+        }
+
+        const activeMonitor = monitors.values.find(m => m.activeWorkspace?.address === wsAddress);
+        if (activeMonitor)
+            swapMonitors(targetMonitor, activeMonitor);
+        else if (ws.monitor?.id !== targetMonitor.id)
+            moveWorkspaceToMonitor(ws, targetMonitor);
+
+        focusWorkspace(ws);
+    }
+
+    function moveWorkspaceToMonitor(ws: HyprlandWorkspace, monitor: HyprlandMonitor): void {
+        dispatch(`hl.dsp.workspace.move({ workspace = ${luaString(String(ws))}, monitor = ${luaString(String(monitor.id))} })`);
+    }
+
+    function swapMonitors(monitor1: HyprlandMonitor, monitor2: HyprlandMonitor): void {
+        if (monitor1.id !== monitor2.id)
+            dispatch(`hl.dsp.workspace.swap_monitors({ monitor1 = ${luaString(String(monitor1.id))}, monitor2 = ${luaString(String(monitor2.id))} })`);
+    }
+
+    function focusMonitor(monitor: HyprlandMonitor): void {
+        dispatch(`hl.dsp.focus({ monitor = ${luaString(String(monitor.id))} })`);
+    }
+
     function monitorFor(screen: ShellScreen): HyprlandMonitor {
         return screen ? Hyprland.monitorFor(screen) : null;
     }
