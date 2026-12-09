@@ -37,10 +37,24 @@ PageBase {
         }
 
         ToggleRow {
-            last: true
             text: Tr.tr("Show seconds")
             checked: Config.bar.clock.showSeconds
             onToggled: GlobalConfig.bar.clock.showSeconds = checked
+        }
+
+        ToggleRow {
+            text: Tr.tr("Second hand ticking")
+            subtext: Tr.tr("Make the analog second hand tick instead of gliding")
+            checked: Config.bar.clock.secondHandTick
+            onToggled: GlobalConfig.bar.clock.secondHandTick = checked
+        }
+
+        ToggleRow {
+            last: true
+            text: Tr.tr("Popout on hover")
+            subtext: Tr.tr("Show a clock popout when hovering")
+            checked: Config.bar.popouts.clock
+            onToggled: GlobalConfig.bar.popouts.clock = checked
         }
     }
 }

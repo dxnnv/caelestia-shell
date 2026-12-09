@@ -25,6 +25,7 @@ class BarPopouts : public settings::ObjectNode {
     CONFIG_NODE(BarPopouts, settings::ObjectNode)
 
     CONFIG_PROPERTY(bool, activeWindow, true)
+    CONFIG_PROPERTY(bool, clock, true)
     CONFIG_PROPERTY(bool, github, true)
     CONFIG_PROPERTY(bool, miniPlayer, true)
     CONFIG_PROPERTY(bool, tray, true)
@@ -100,6 +101,7 @@ class BarClock : public settings::ObjectNode {
     CONFIG_NODE(BarClock, settings::ObjectNode)
 
     CONFIG_PROPERTY(bool, background, false)
+    CONFIG_PROPERTY(bool, secondHandTick, true)
     CONFIG_PROPERTY(bool, showDate, false)
     CONFIG_PROPERTY(bool, showIcon, true)
     CONFIG_PROPERTY(bool, showSeconds, false)
