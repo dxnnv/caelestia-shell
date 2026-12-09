@@ -80,6 +80,9 @@ ColumnLayout {
     }
 
     function handleWheel(y: real, angleDelta: point): void {
+        if (!screen)
+            return;
+
         const ch = childAt(width / 2, y) as EntryWrapper;
         if (ch?.entryId === "workspaces" && Config.bar.scrollActions.workspaces) {
             // Workspace scroll
@@ -101,6 +104,8 @@ ColumnLayout {
         } else if (Config.bar.scrollActions.brightness) {
             // Brightness scroll on bottom half
             const monitor = Brightness.getMonitorForScreen(screen);
+            if (!monitor)
+                return;
             if (angleDelta.y > 0)
                 monitor.setBrightness(monitor.brightness + GlobalConfig.services.brightnessIncrement);
             else if (angleDelta.y < 0)
