@@ -16,7 +16,8 @@ PageBase {
             network: Tr.tr("Network"),
             bluetooth: Tr.tr("Bluetooth"),
             battery: Tr.tr("Battery"),
-            peripheralBattery: Tr.tr("Peripheral battery")
+            peripheralBattery: Tr.tr("Peripheral battery"),
+            yubiKey: Tr.tr("YubiKey")
         })
 
     title: Tr.tr("Status icons")
